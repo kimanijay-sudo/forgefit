@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-background: #f7f7f9;
+    --color-surface: #ffffff;
+    --color-border: #e4e4e9;
+    --color-foreground: #16161a;
+    --color-muted: #6b6b76;
+    --color-accent: #f0522b;
+  }
+
+  .dark:root {
+    --color-background: #0b0b0f;
+    --color-surface: #16161c;
+    --color-border: #26262f;
+    --color-foreground: #f5f5f7;
+    --color-muted: #9a9aa6;
+    --color-accent: #ff6a3d;
+  }
+}
