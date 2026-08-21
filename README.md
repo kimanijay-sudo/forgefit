@@ -4,14 +4,32 @@ An [Expo Router](https://docs.expo.dev/router/introduction/) app (Expo SDK 57) w
 NativeWind, tRPC + TanStack Query, and a safe-area setup that also works inside the
 Manus preview container.
 
-## Getting started
+## Pulling this into Expo
+
+The project runs in **Expo Go** on SDK 57 — no native build needed.
 
 ```bash
-npm install
-npm start          # then press w / i / a
+git clone -b claude/root-layout-setup-v30epu https://github.com/kimanijay-sudo/forgefit.git
+cd forgefit
+npm install        # required: node_modules is not committed
+npx expo start
 ```
 
+Scan the QR with Expo Go (iOS Camera / the Expo Go app on Android). If your phone
+is not on the same network as this machine, use `npx expo start --tunnel`.
+
+The dev server advertises `runtimeVersion: exposdk:57.0.0`, so Expo Go pulls it
+directly — every dependency is on the version Expo Go ships for SDK 57.
+
+Press `w` / `i` / `a` in the terminal for web, iOS simulator, or Android emulator.
+
 Other scripts: `npm run typecheck`, `npm run web`, `npm run ios`, `npm run android`.
+
+### Over-the-air pulls (EAS Update)
+
+To pull updates OTA instead of from a dev server, run `npx eas update:configure`
+against your own Expo account — that writes the `extra.eas.projectId` and
+`updates.url` this repo intentionally leaves unset, since they are account-specific.
 
 ## Layout
 
