@@ -31,17 +31,41 @@ To pull updates OTA instead of from a dev server, run `npx eas update:configure`
 against your own Expo account — that writes the `extra.eas.projectId` and
 `updates.url` this repo intentionally leaves unset, since they are account-specific.
 
+## What's in it
+
+- **Today** — streak, weekly count, and one-tap start from a template (Push / Pull / Legs / Full Body) or an empty workout.
+- **Active workout** — log weight × reps per set, tick sets off as you go, add or drop exercises mid-session, with a rest timer that restarts each time you complete a set.
+- **Add exercise** — 26-exercise catalog filtered by muscle group, free-text search, and a fallback for logging a custom movement.
+- **Workouts** — history list, plus a detail view with a "do it again" that carries the previous targets forward unticked.
+- **Progress** — streak, totals, a 7-day volume bar chart, and heaviest-set personal records per exercise.
+- **Max** — coaching notes computed from your own log: week-over-week volume trend, neglected muscle groups, session density, and training gaps.
+- **Profile** — kg/lb toggle, light/dark/system theme, sign out.
+
+Everything persists to `AsyncStorage` and survives a restart. Weights are stored in
+kilograms and converted at the display edge, so switching units never rewrites
+logged numbers. Sign-in is local to the device — there is no account server behind it.
+
 ## Layout
 
 ```
 src/
   app/                     expo-router routes
     _layout.tsx            root layout: providers + stack
-    (tabs)/                Today / Workouts / Progress
+    (tabs)/                Today / Workouts / Progress (gated on sign-in)
+    workout/active         live session logger
+    workout/add-exercise   exercise picker
+    workout/[id]           finished-workout detail
     login, forgot-password, profile, max, oauth/callback
+  components/
+    ui.tsx                 Card, Button, Stat, EmptyState, ...
+    rest-timer.tsx         between-set countdown
   lib/
     theme-provider.tsx     light/dark/system, synced with NativeWind
-    fitforge-store.tsx     workout session state
+    fitforge-store.tsx     sessions, history, units, auth + persistence
+    exercise-library.ts    exercise catalog and workout templates
+    insights.ts            the analysis behind the Max screen
+    units.ts               kg/lb conversion and formatting
+    storage.ts             defensive JSON wrapper over AsyncStorage
     trpc.ts                typed client + provider wiring
     _core/
       manus-runtime.ts     container bridge: cookies + safe-area insets

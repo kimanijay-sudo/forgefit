@@ -3,17 +3,35 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { ActivityIndicator, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { useFitForge } from "@/lib/fitforge-store";
+import { Button, Muted } from "@/components/ui";
+
 export default function OAuthCallbackScreen() {
   const router = useRouter();
-  const { code, error } = useLocalSearchParams<{ code?: string; error?: string }>();
+  const { signIn } = useFitForge();
+  const { code, email, name, error } = useLocalSearchParams<{
+    code?: string;
+    email?: string;
+    name?: string;
+    error?: string;
+  }>();
 
   useEffect(() => {
     if (error) return;
-    // The provider redirected back with an authorization code. Once the
-    // session is exchanged server-side, drop the user into the app and
-    // leave no callback entry in the history stack.
-    router.replace(code ? "/(tabs)" : "/login");
-  }, [code, error, router]);
+
+    if (code) {
+      // With a real backend this is where the code would be exchanged for a
+      // session. Until then, trust the profile the provider handed back.
+      signIn({
+        name: name ?? email?.split("@")[0] ?? "Athlete",
+        email: email ?? "",
+      });
+      router.replace("/");
+      return;
+    }
+
+    router.replace("/login");
+  }, [code, email, name, error, router, signIn]);
 
   return (
     <SafeAreaView className="flex-1 bg-background">
@@ -21,12 +39,17 @@ export default function OAuthCallbackScreen() {
         {error ? (
           <>
             <Text className="text-lg font-semibold text-foreground">Sign-in failed</Text>
-            <Text className="text-center text-muted">{error}</Text>
+            <Muted className="text-center">{error}</Muted>
+            <Button
+              title="Back to sign in"
+              variant="secondary"
+              onPress={() => router.replace("/login")}
+            />
           </>
         ) : (
           <>
             <ActivityIndicator />
-            <Text className="text-muted">Finishing sign-in…</Text>
+            <Muted>Finishing sign-in…</Muted>
           </>
         )}
       </View>
